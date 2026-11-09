@@ -1,5 +1,5 @@
-model rf {}: val Dice 0.705 (top-1 only)  [89s]
-model svm {'C': 1.0}: val Dice 0.691 (top-1 only)  [108s]
+model rf {}: val Dice 0.705 (top-1 only)  [55s]
+model svm {'C': 1.0}: val Dice 0.691 (top-1 only)  [99s]
 model svm {'C': 10.0}: val Dice 0.711 (top-1 only)  [67s]
   extra-region threshold None: val Dice 0.711
   extra-region threshold 0.3: val Dice 0.709

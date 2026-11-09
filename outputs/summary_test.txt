@@ -1,0 +1,40 @@
+FINAL TEST RUN: refitting 'svm' on train+val, evaluating on test ONCE
+
+=== TEST RESULTS (full resolution 640x480) ===
+                                                 n  dice_mean      dice_ci  dice_median  iou_mean  pooled_iou  precision  recall  hit50  hit70
+variant                                                                                                                                       
+A edge/shape heuristic (no learning)           155      0.514  0.465-0.564        0.545     0.408       0.340      0.590   0.445  0.387  0.245
+B A + texture rule                             155      0.440  0.387-0.486        0.486     0.339       0.274      0.521   0.366  0.316  0.123
+C classifier on shape/edge only                155      0.699  0.665-0.731        0.759     0.571       0.531      0.636   0.764  0.671  0.361
+D classifier on texture only                   155      0.642  0.609-0.680        0.685     0.512       0.475      0.577   0.729  0.555  0.258
+E FULL: classifier on all features (1 region)  155      0.727  0.697-0.756        0.779     0.602       0.573      0.663   0.808  0.716  0.406
+E+ FULL (classifier, several potholes)         155      0.735  0.708-0.762        0.785     0.608       0.577      0.661   0.818  0.716  0.413
+oracle single (best one candidate)             155      0.841  0.828-0.853        0.856     0.733       0.731      0.838   0.852  0.974  0.677
+oracle multi (best candidate per pothole)      155      0.843  0.830-0.855        0.856     0.736       0.732      0.838   0.853  0.981  0.684
+random candidate (lower bound)                 155      0.117  0.089-0.150        0.006     0.078       0.088      0.313   0.109  0.039  0.013
+mean-mask baseline (fixed centred blob)        155      0.663  0.642-0.683        0.675     0.510       0.495      0.694   0.633  0.535  0.110
+SANITY: trained on shuffled labels             155      0.156  0.119-0.192        0.027     0.106       0.131      0.318   0.183  0.058  0.006
+
+candidate coverage (work res): best single candidate vs whole GT has IoU>=0.5 in 97% of images, >=0.7 in 68%, >=0.85 in 14%
+ground-truth potholes (165 in 155 images) that have a candidate with IoU>=0.5: 94%, >=0.7: 67%
+source of the best candidate (IoU>=0.5): {'ellipse': 82, 'otsu': 21, 'canny': 16, 'kmeans': 13, 'split': 6, 'triangle': 6, 'adaptive': 6} <- sources that never win can be removed
+SANITY GT-as-candidate: the TRUE outline is accepted (probability>=0.5) in 87% of 60 images and scores within 0.1 of the best generated candidate in 82% (should be high; if low, the features cannot recognise even a perfect region)
+
+failure types (final pipeline): {'boundary_imprecise': 67, 'good': 43, 'wrong_candidate_selected': 42, 'candidate_generation_failed': 3}
+size errors: {'ok': 106, 'over': 42, 'under': 7} | images with several GT blobs: 6
+predicted/true area ratio, percentiles 10/50/90: 0.77 / 1.09 / 2.44; within +-25% of true area: 52%
+
+mean Dice by condition (terciles):
+               factor                          bin  n  A_heuristic  C_shape_edge  D_texture  E_full  oracle
+         pothole size              (0.0372, 0.165] 52        0.504         0.584      0.596   0.671   0.829
+         pothole size               (0.165, 0.251] 51        0.553         0.771      0.642   0.741   0.847
+         pothole size               (0.251, 0.688] 52        0.486         0.743      0.690   0.793   0.853
+     image brightness (78.94999999999999, 123.902] 52        0.435         0.694      0.622   0.695   0.830
+     image brightness           (123.902, 126.574] 51        0.551         0.681      0.684   0.745   0.840
+     image brightness           (126.574, 158.211] 52        0.556         0.722      0.622   0.764   0.858
+depth (cm below road)               (0.817, 2.188] 52        0.451         0.619      0.567   0.675   0.822
+depth (cm below road)               (2.188, 3.284] 51        0.518         0.711      0.670   0.773   0.841
+depth (cm below road)              (3.284, 6413.8] 52        0.572         0.767      0.691   0.756   0.866
+depth preview: on 111 images with reliable depth, depth-below-road from the PREDICTED mask vs the GT mask: Spearman 0.87, mean abs difference 0.36 cm
+
+[ok] overlays in C:\Users\PC\OneDrive\Desktop\ADIP\adip-project\outputs\overlays_test  (worst 16 + 8 random)
