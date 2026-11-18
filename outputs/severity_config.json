@@ -1,0 +1,33 @@
+{
+  "fixed": {
+    "weights": {
+      "size": 0.25,
+      "depth": 0.25,
+      "stone": 0.25,
+      "water": 0.25
+    },
+    "thresholds": [
+      0.6022,
+      0.7213
+    ]
+  },
+  "tuned": {
+    "weights": {
+      "size": 0.09347088489286161,
+      "depth": 0.7289666092522398,
+      "stone": 0.12351422791485984,
+      "water": 0.054048277940038816
+    },
+    "thresholds": [
+      0.7086,
+      0.827
+    ]
+  },
+  "fit_split": "train",
+  "pillars": {
+    "size": "area_cm2",
+    "depth": "depth_max",
+    "stone": "stone_dens_in",
+    "water": "water_cue"
+  }
+}

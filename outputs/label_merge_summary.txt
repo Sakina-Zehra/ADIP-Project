@@ -1,0 +1,18 @@
+1000 images merged from 3 sheets (rank-normalised, confidence-weighted)
+average rater class proportions: [0.645, 0.258, 0.096]
+merged class counts: {1: np.int64(644), 2: np.int64(255), 3: np.int64(101)}
+high_disagreement (normalised spread>0.5): 170
+
+pairwise weighted kappa (raw scores):
+ rater_a  rater_b    n  weighted_kappa
+       1        2 1000           0.318
+       1        3 1000           0.191
+       2        3 1000           0.373
+average: 0.294
+
+pairwise Spearman (raw scores):
+ rater_a  rater_b    n  spearman
+       1        2 1000     0.344
+       1        3 1000     0.294
+       2        3 1000     0.458
+average: 0.365

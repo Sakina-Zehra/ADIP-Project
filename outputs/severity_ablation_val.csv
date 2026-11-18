@@ -1,0 +1,6 @@
+removed,train_spearman,val_spearman,val_weighted_kappa
+"(none, full model)",0.883,0.786,0.643
+size,0.879,0.78,0.619
+depth,0.734,0.7,0.494
+stone,0.881,0.784,0.624
+water,0.88,0.779,0.633

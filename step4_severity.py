@@ -57,9 +57,9 @@ import pothole_common as pc
 PILLARS = {                      # pillar name -> (raw feature column, direction: +1 = higher raw = more severe)
     # FIX: use diam_cm_or_px (added in step3) so size pillar works when depth is unreliable
     # (diam_cm is NaN when depth fails -> pillar silently defaulted to 0.5; diam_cm_or_px uses pixel fallback)
-    "size":  ("diam_cm_or_px", +1),
-    "depth": ("depth_p90", +1),
-    "rough": ("rough_lap_in", +1),
+    "size":  ("area_cm2", +1),
+    "depth": ("depth_max", +1),
+    # "rough": ("rough_lap_in", +1),
     "stone": ("stone_dens_in", +1),
     "water": ("water_cue", +1),
 }
@@ -154,7 +154,7 @@ def softmax_w(z, mask=None):
     return e / e.sum()
 
 
-def fit_weights(P, y, active=None, restarts=8, seed=0):
+def fit_weights(P, y, active=None, restarts=30, seed=0):
     """Maximise Spearman(score, y) over the simplex of pillar weights (restricted to `active` pillars)."""
     idx = [i for i, n in enumerate(PNAMES) if active is None or n in active]
     mask = np.array([n in (active or PNAMES) for n in PNAMES])
@@ -171,7 +171,7 @@ def fit_weights(P, y, active=None, restarts=8, seed=0):
     best = None
     for r in range(restarts):
         z0 = rng.normal(0, 1.5, len(PNAMES)) if r else np.zeros(len(PNAMES))
-        res = minimize(neg_rho, z0, method="Nelder-Mead", options=dict(xatol=1e-3, fatol=1e-4, maxiter=400))
+        res = minimize(neg_rho, z0, method="Nelder-Mead", options=dict(xatol=1e-3, fatol=1e-4, maxiter=1000))
         if best is None or res.fun < best.fun:
             best = res
     w = softmax_w(best.x, mask)
