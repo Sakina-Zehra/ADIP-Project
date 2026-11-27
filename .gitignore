@@ -1,2 +1,6 @@
 
 cache/
+__pycache__/
+cache/
+outputs/models/
+outputs/masks/*_probs.npz
