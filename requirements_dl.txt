@@ -1,0 +1,16 @@
+# Extra packages for the NEW steps (2c-2f, 3b, 4b, 5). Your existing scripts need nothing new.
+# On Google Colab torch / torchvision / opencv / pandas / scikit-learn / matplotlib are already installed.
+torch>=2.5.1
+torchvision
+transformers>=4.40
+catboost>=1.2
+scikit-learn>=1.3
+scipy
+pandas
+numpy
+opencv-python
+matplotlib
+openpyxl
+tabulate            # nicer markdown tables in step5 report (optional)
+# SAM 2 (official Meta package, not on PyPI):
+#   pip install "git+https://github.com/facebookresearch/sam2.git"
