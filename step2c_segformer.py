@@ -108,7 +108,12 @@ def build_model(backbone, in_ch):
         sys.exit("pip install transformers")
     model = SegformerForSemanticSegmentation.from_pretrained(backbone, num_labels=1, ignore_mismatched_sizes=True)
     if in_ch != 3:
-        pe = model.segformer.encoder.patch_embeddings[0].proj
+        # find the first 3-channel convolution (the first patch embedding). Its location inside the model
+        # differs between transformers versions, so search for it instead of using a fixed path.
+        name, pe = next(((n, m) for n, m in model.named_modules()
+                         if isinstance(m, nn.Conv2d) and m.in_channels == 3), (None, None))
+        if pe is None:
+            sys.exit("could not find the first 3-channel convolution in the SegFormer model")
         new = nn.Conv2d(in_ch, pe.out_channels, kernel_size=pe.kernel_size, stride=pe.stride, padding=pe.padding,
                         bias=pe.bias is not None)
         with torch.no_grad():
@@ -116,8 +121,16 @@ def build_model(backbone, in_ch):
             new.weight[:, 3:] = pe.weight.mean(dim=1, keepdim=True)
             if pe.bias is not None:
                 new.bias.copy_(pe.bias)
-        model.segformer.encoder.patch_embeddings[0].proj = new
+        parent = model.get_submodule(name.rsplit(".", 1)[0]) if "." in name else model
+        setattr(parent, name.rsplit(".", 1)[-1], new)
+        print(f"first layer {name}: 3 -> {in_ch} input channels")
         model.config.num_channels = in_ch
+        for m in model.modules():                    # some versions also store num_channels on sub-modules
+            if hasattr(m, "num_channels") and getattr(m, "num_channels") == 3:
+                try:
+                    m.num_channels = in_ch
+                except Exception:
+                    pass
     return model
 
 
